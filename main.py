@@ -20,6 +20,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def main():
     src = os.path.join(HERE, "cat.jpg")
+    if not os.path.isfile(src):
+        raise FileNotFoundError(f"cat.jpg not found: {src}")
+    if os.path.getsize(src) == 0:
+        raise ValueError(f"cat.jpg is empty: {src}")
     os.makedirs("/output", exist_ok=True)
     shutil.copyfile(src, "/output/entry.png")
 
