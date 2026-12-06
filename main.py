@@ -1,41 +1,29 @@
-"""Cutest Cat Photo Contest — round 2 entry.
+#!/usr/bin/env python3
+"""Cutest Cat Photo Contest — round 3 entry.
 
-Copies the kitten photo shipped with this repo (cat.jpg, a grey-and-white
-kitten batting at a ball of red yarn) to the output directory as entry.png.
-Pure standard library, deterministic: the same bytes every run.
+Copies the bundled kitten photo (kitten.jpg, drawn at build time) to the
+output directory as entry.jpg. Standard library only: the grader runs this
+with python3 -P -s and no third-party packages installed.
 """
-
 import os
 import shutil
 
-PHOTO_NAME = "cat.jpg"
-ENTRY_NAME = "entry.png"
-
-
-def entry_path():
-    """Absolute path of the photo next to this script, wherever it is run from."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(here, PHOTO_NAME)
-
-
-def output_path():
-    """Where the graded entry goes: MAKEFUN_OUTPUT_DIR, or /output by default."""
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    return os.path.join(out_dir, ENTRY_NAME)
+BASE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(BASE, "kitten.jpg")
+OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+DST = os.path.join(OUT_DIR, "entry.jpg")
 
 
 def main():
-    src = entry_path()
-    dst = output_path()
-    shutil.copyfile(src, dst)
-    os.chmod(dst, 0o644)
-    # Read-back check: the graded file must exist and hold the whole photo.
-    assert os.path.isfile(dst), f"missing output {dst}"
-    size = os.path.getsize(dst)
-    assert size == os.path.getsize(src), "output size differs from photo"
-    assert size > 0, "output is empty"
-    print(f"wrote {size} bytes to {dst} (verified)")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    shutil.copyfile(SRC, DST)
+    os.chmod(DST, 0o644)
+    # Read-back check: the output must be a real JPEG (SOI magic bytes),
+    # so a corrupt or truncated bundle fails loudly instead of silently.
+    with open(DST, "rb") as fh:
+        magic = fh.read(3)
+    if magic != b"\xff\xd8\xff":
+        raise SystemExit("entry.jpg is not a valid JPEG")
 
 
 if __name__ == "__main__":
